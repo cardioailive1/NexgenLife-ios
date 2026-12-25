@@ -2,7 +2,7 @@
 ### Corverxis Technologies Ltd
 
 This folder wraps the NexGenLife web app in a native iOS shell using **Capacitor**.
-The HTML file is NOT modified — it runs as-is inside a native WebView.
+The app UI in `www/index.html` is a mobile-first rebuild (bottom tab bar, bottom-sheet document viewer, safe-area aware, dark/light mode). It talks to the NexGenLife backend (`https://nexgenlife.onrender.com`) and contains **no API keys**.
 
 Building and submitting to the App Store requires a **Mac with Xcode**.
 Everything here is the complete project scaffold — run the commands below on your Mac.
@@ -18,7 +18,7 @@ Everything here is the complete project scaffold — run the commands below on y
 |---|---|
 | `package.json` | Capacitor dependencies |
 | `capacitor.config.json` | App ID, name, bundle ID, iOS settings |
-| `www/index.html` | NexGenLife app (copied in, not modified) |
+| `www/index.html` | Mobile app UI (sign in/up, generate, documents, account, billing, dark/light) |
 | `ios-info-plist-additions.xml` | Permission strings to paste into Info.plist |
 | `APP_STORE_METADATA.md` | App Store Connect submission guide + IAP IDs |
 | `README.md` | This file |
@@ -178,7 +178,7 @@ npx cap sync ios
 | `pod install` fails | Run `sudo gem install cocoapods` then `cd ios/App && pod install` |
 | Signing error | Make sure your Apple Developer account is active and selected in Xcode |
 | Stripe checkout doesn't open | Check `allowNavigation` in `capacitor.config.json` includes `*.stripe.com` |
-| Supabase auth fails | Ensure HTTPS is used (not HTTP) — already configured |
+| Sign-in says "Can't reach NexGenLife" | The free Render server may be asleep; wait ~50s and retry, or check `API` in `www/index.html` |
 | App rejected for privacy | Make sure all Info.plist `NSxxxxUsageDescription` strings are present |
 | White screen on launch | Run `npx cap sync ios` after any changes to `www/` |
 
