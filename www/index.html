@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#070B14">
+<meta name="color-scheme" content="dark light">
+<title>NexGenLife</title>
+<script>try{var _t=localStorage.getItem('ngl_theme');if(!_t&&matchMedia('(prefers-color-scheme: light)').matches)_t='light';if(_t==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+<style>
+:root{
+  --grad:linear-gradient(135deg,#22D3EE 0%,#38BDF8 45%,#818CF8 100%);
+  --bg:#070B14;--surface:#0E1424;--panel:#141C31;--b:rgba(148,163,184,.14);--b2:rgba(148,163,184,.24);
+  --text:#F1F5FB;--dim:#9AA9BF;--muted:#7B8CA5;--accent:#22D3EE;--accent-d:rgba(34,211,238,.12);
+  --red:#FF8E8E;--green:#4ADE9C;--tab-bg:rgba(10,15,28,.82);--shadow:0 12px 32px -14px rgba(0,0,0,.7);
+  --mesh:radial-gradient(520px 320px at 90% -5%,rgba(99,102,241,.2),transparent 65%),radial-gradient(460px 300px at -10% 0%,rgba(34,211,238,.14),transparent 65%);
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#F4F7FC;--surface:#FFFFFF;--panel:#EEF3FA;--b:#E3E9F3;--b2:#CFD8E7;
+  --text:#0B1324;--dim:#51617B;--muted:#6B7B94;--accent:#0EA5E9;--accent-d:rgba(14,165,233,.1);
+  --red:#B42318;--green:#0B7A55;--tab-bg:rgba(255,255,255,.86);--shadow:0 10px 28px -14px rgba(15,30,60,.22);
+  --mesh:radial-gradient(520px 320px at 90% -5%,rgba(99,102,241,.12),transparent 65%),radial-gradient(460px 300px at -10% 0%,rgba(14,165,233,.12),transparent 65%);
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);overscroll-behavior:none}
+body{font:16px/1.45 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;background-image:var(--mesh);background-repeat:no-repeat;
+  -webkit-user-select:none;user-select:none;transition:background-color .3s,color .3s}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:var(--accent)}
+.hidden{display:none!important}
+
+/* layout */
+#app{position:fixed;inset:0;display:flex;flex-direction:column}
+.screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--sat) + 8px) 18px calc(96px + var(--sab))}
+.large-title{font-size:32px;font-weight:800;letter-spacing:-.035em;margin:14px 0 4px}
+.sub{color:var(--dim);font-size:15px;margin-bottom:18px}
+.card{background:var(--surface);border:1px solid var(--b);border-radius:20px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.lbl{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 7px}
+.lbl:first-child{margin-top:0}
+.inp{font-family:inherit;width:100%;font-size:16px;padding:14px 14px;border-radius:14px;border:1px solid var(--b2);background:var(--panel);color:var(--text);outline:none;appearance:none;-webkit-appearance:none;transition:border-color .2s,box-shadow .2s}
+.inp:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-d)}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237B8CA5' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+textarea.inp{min-height:88px;resize:none}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:15px;border-radius:15px;font-weight:700;font-size:16px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn[disabled]{opacity:.6}
+.btn.primary{background:var(--grad);color:#fff;box-shadow:0 10px 26px -10px rgba(56,189,248,.7)}
+.btn.ghost{background:var(--panel);border:1px solid var(--b2)}
+.btn.danger{color:var(--red);background:var(--panel);border:1px solid var(--b2)}
+.btn.small{width:auto;padding:9px 14px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px;align-items:center}
+.err{color:var(--red);font-size:14px;margin-top:12px;min-height:0}
+.note{color:var(--muted);font-size:13px;margin-top:10px;text-align:center}
+.spinner{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* tab bar */
+#tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;padding:8px 10px calc(8px + var(--sab));background:var(--tab-bg);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--b);z-index:20}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;color:var(--muted);font-size:11px;font-weight:600;transition:color .2s}
+.tab svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--accent)}
+.tab.on svg{filter:drop-shadow(0 0 8px var(--accent-d))}
+
+/* auth */
+#auth{position:fixed;inset:0;z-index:50;overflow-y:auto;background:var(--bg);background-image:var(--mesh);background-repeat:no-repeat;padding:calc(var(--sat) + 36px) 22px calc(30px + var(--sab))}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.gem{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;font-size:24px;box-shadow:0 10px 26px -8px rgba(56,189,248,.7)}
+.wm{font-size:26px;font-weight:800;letter-spacing:-.04em}.wm span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:4px;margin-bottom:18px;border:1px solid var(--b)}
+.seg button{flex:1;padding:10px;border-radius:11px;font-weight:700;font-size:15px;color:var(--dim);transition:all .2s}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;color:var(--dim);margin-top:14px;-webkit-user-select:text;user-select:text}
+.chk input{width:22px;height:22px;margin-top:1px;accent-color:#38BDF8;flex:none}
+
+/* lists */
+.item{display:flex;align-items:center;gap:12px;padding:14px;background:var(--surface);border:1px solid var(--b);border-radius:16px;margin-bottom:10px;width:100%;text-align:left;box-shadow:var(--shadow)}
+.item:active{transform:scale(.985)}
+.item .ic{width:40px;height:40px;border-radius:12px;background:var(--accent-d);display:grid;place-items:center;flex:none;font-size:19px}
+.item .t{font-weight:700;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--accent-d);color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:46px 20px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+.kv{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--b);font-size:15px}
+.kv:last-child{border:0}.kv span:first-child{color:var(--dim)}
+.meter{height:8px;background:var(--panel);border-radius:9px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--grad);border-radius:9px;transition:width .5s}
+
+/* sheet */
+#scrim{position:fixed;inset:0;background:rgba(3,6,12,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;height:92%;background:var(--bg);border-radius:26px 26px 0 0;transform:translateY(102%);transition:transform .38s cubic-bezier(.2,.8,.2,1);z-index:40;display:flex;flex-direction:column;box-shadow:0 -20px 60px rgba(0,0,0,.4)}
+#sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--b2);margin:9px auto 4px;flex:none}
+.sh-head{display:flex;align-items:center;gap:10px;padding:8px 16px 12px;border-bottom:1px solid var(--b);flex:none}
+.sh-head h2{flex:1;font-size:17px;letter-spacing:-.02em;line-height:1.25}
+.sh-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 20px calc(30px + var(--sab));-webkit-user-select:text;user-select:text}
+.md{font-size:16px;line-height:1.7;color:var(--dim)}
+.md h1,.md h2,.md h3{color:var(--text);letter-spacing:-.02em;margin:22px 0 8px;line-height:1.25}
+.md h1{font-size:23px;margin-top:4px}.md h2{font-size:19px}.md h3{font-size:16.5px}
+.md p{margin-bottom:11px}.md strong{color:var(--text)}
+.md ul,.md ol{margin:6px 0 12px 22px}.md li{margin-bottom:5px}
+.md table{display:block;overflow-x:auto;border-collapse:collapse;margin:12px 0;font-size:14px}
+.md th,.md td{border:1px solid var(--b2);padding:8px 10px;text-align:left}.md th{background:var(--panel);color:var(--text)}
+.md hr{border:0;border-top:1px solid var(--b);margin:16px 0}
+
+/* theme switch */
+.sw{position:relative;width:68px;height:36px;border-radius:99px;background:var(--panel);border:1px solid var(--b2);flex:none}
+.sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:var(--grad);box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .38s cubic-bezier(.2,.7,.2,1)}
+:root:not([data-theme="light"]) .sw i{transform:translateX(32px)}
+.sw span{position:absolute;top:50%;transform:translateY(-50%);font-size:14px;z-index:1}.sw .a{left:9px}.sw .b{right:9px}
+
+#toast{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;pointer-events:none;transition:all .3s;z-index:90;max-width:88%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- HOME / GENERATE -->
+  <main class="screen" id="s-home">
+    <div class="large-title">Generate</div>
+    <div class="sub" id="greet">Submission-ready regulatory documents in seconds.</div>
+    <div class="card">
+      <label class="lbl" for="docType">Document type</label>
+      <select class="inp" id="docType"></select>
+      <label class="lbl" for="jur">Target jurisdiction</label>
+      <select class="inp" id="jur"></select>
+      <label class="lbl" for="product">Product</label>
+      <input class="inp" id="product" placeholder="e.g. Cardiac monitoring patch" maxlength="200" autocomplete="off">
+      <label class="lbl" for="indication">Indication / intended use <span style="text-transform:none;font-weight:500">(optional)</span></label>
+      <textarea class="inp" id="indication" placeholder="e.g. Continuous ECG monitoring in adults" maxlength="200"></textarea>
+      <div class="err" id="genErr"></div>
+      <button class="btn primary" id="genBtn" style="margin-top:16px">Generate document</button>
+      <div class="note">Typically takes 20–60 seconds.</div>
+    </div>
+  </main>
+  <!-- DOCUMENTS -->
+  <main class="screen hidden" id="s-docs">
+    <div class="large-title">Documents</div>
+    <div class="sub">Everything you've generated.</div>
+    <div id="docList"></div>
+  </main>
+  <!-- ACCOUNT -->
+  <main class="screen hidden" id="s-acct">
+    <div class="large-title">Account</div>
+    <div class="card" id="acctCard"></div>
+    <div class="card" id="planCard"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><div><b>Appearance</b><div class="sub" style="margin:2px 0 0;font-size:13px">Dark or light</div></div>
+        <button class="sw" id="themeSw" aria-label="Toggle dark mode" role="switch"><span class="a">☀️</span><span class="b">🌙</span><i></i></button></div>
+    </div>
+    <div class="card">
+      <div class="kv"><span>Support</span><a href="mailto:support@corverxis.com">support@corverxis.com</a></div>
+      <div class="kv"><span>Privacy Policy</span><a href="#" data-link="https://nesgenlife.studio/privacy.html">View</a></div>
+      <div class="kv"><span>Terms of Use</span><a href="#" data-link="https://nesgenlife.studio/terms.html">View</a></div>
+    </div>
+    <button class="btn danger" id="logoutBtn">Sign out</button>
+    <div class="note">NexGenLife · Corverxis Technologies Ltd</div>
+  </main>
+
+  <nav id="tabbar" class="hidden">
+    <button class="tab on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>Generate</button>
+    <button class="tab" data-tab="docs"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>Documents</button>
+    <button class="tab" data-tab="acct"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
+  </nav>
+</div>
+
+<!-- AUTH -->
+<section id="auth">
+  <div class="logo"><div class="gem">🧬</div><div class="wm">NexGen<span>Life</span></div></div>
+  <div class="large-title" style="margin-top:0">AI Document Studio</div>
+  <div class="sub">Submission-ready regulatory documents for 40+ agencies worldwide.</div>
+  <div class="seg"><button class="on" id="segIn">Sign in</button><button id="segUp">Create account</button></div>
+  <form id="authForm" novalidate>
+    <div id="upOnly" class="hidden">
+      <label class="lbl" for="fullName">Full name</label><input class="inp" id="fullName" autocomplete="name" maxlength="100">
+      <label class="lbl" for="org">Organisation <span style="text-transform:none;font-weight:500">(optional)</span></label><input class="inp" id="org" autocomplete="organization" maxlength="200">
+    </div>
+    <label class="lbl" for="email">Email</label><input class="inp" id="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" autocorrect="off">
+    <label class="lbl" for="pw">Password</label><input class="inp" id="pw" type="password" autocomplete="current-password">
+    <div id="upHint" class="note hidden" style="text-align:left">At least 8 characters, with one capital letter and one number.</div>
+    <div id="mfaBox" class="hidden"><label class="lbl" for="totp">Two-factor code</label><input class="inp" id="totp" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6-digit code"></div>
+    <label class="chk hidden" id="consent"><input type="checkbox" id="agree"><span>I agree to the <a href="#" data-link="https://nesgenlife.studio/privacy.html">Privacy Policy</a> and <a href="#" data-link="https://nesgenlife.studio/terms.html">Terms of Use</a>.</span></label>
+    <div class="err" id="authErr"></div>
+    <button class="btn primary" id="authBtn" type="submit" style="margin-top:18px">Sign in</button>
+    <button class="btn ghost small" id="forgotBtn" type="button" style="margin:14px auto 0;display:flex">Forgot password?</button>
+  </form>
+  <div class="note" style="margin-top:22px">Secured by Corverxis Technologies</div>
+</section>
+
+<div id="scrim"></div>
+<aside id="sheet" aria-hidden="true"><div class="grab"></div>
+  <div class="sh-head"><button class="btn ghost small" id="shClose">Done</button><h2 id="shTitle"></h2><button class="btn ghost small" id="shShare">Share</button></div>
+  <div class="sh-body"><div class="md" id="shBody"></div></div>
+</aside>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ── Config ─────────────────────────────────────────────── */
+var API = 'https://nexgenlife.onrender.com';   // backend (Render). No keys live in this app.
+var DOC_TYPES = ['510(k) Premarket Notification','PMA Application','De Novo Request','Technical File / Design Dossier (EU MDR)','Clinical Evaluation Report (CER)','Risk Management File (ISO 14971)','Design History File (DHF)','IND Application','NDA Application','BLA Application','ANDA Application','Clinical Trial Protocol','Clinical Study Report (CSR)','Informed Consent Form (ICF)','Statistical Analysis Plan (SAP)','DSMB Charter','Investigator Brochure','Standard Operating Procedure (SOP)','CAPA Report','Quality Manual (ISO 13485)','Internal Audit Report','Patent Application','Grant Application (NIH / Horizon Europe)','Manuscript'];
+var JURS = {Americas:['FDA (United States)','Health Canada','ANVISA (Brazil)','COFEPRIS (Mexico)'],Europe:['EMA (European Union)','MHRA (United Kingdom)','Swissmedic (Switzerland)'],Africa:['NAFDAC (Nigeria)','FDA Ghana / FDB','SAHPRA (South Africa)','EFDA (Ethiopia)','PPB (Kenya)','ARIPO (Regional — Africa)','AMA (African Medicines Agency)'],Asia:['PMDA (Japan)','NMPA (China)','CDSCO (India)','MFDS (South Korea)','HSA (Singapore)','TFDA (Taiwan)','Thai FDA (Thailand)','BPOM (Indonesia)'],Oceania:['TGA (Australia)','Medsafe (New Zealand)'],Global:['Multiple (parallel submission)']};
+var PLAN_LIMIT = {STARTER:10};
+var $ = function(id){return document.getElementById(id);};
+var S = {user:null, sub:null, mode:'in', docs:[]};
+
+/* ── Helpers ────────────────────────────────────────────── */
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){t.classList.remove('on');},2600);}
+function haptic(k){try{var H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H)H.impact({style:k||'LIGHT'});}catch(e){}}
+function openLink(u){try{var B=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Browser;if(B){B.open({url:u});return;}}catch(e){}window.open(u,'_blank');}
+function busy(btn,on,label){btn.disabled=on;btn.innerHTML=on?'<span class="spinner"></span>':label;}
+var store={get:function(k){try{return localStorage.getItem(k);}catch(e){return null;}},set:function(k,v){try{localStorage.setItem(k,v);}catch(e){}},del:function(k){try{localStorage.removeItem(k);}catch(e){}}};
+
+/* Minimal, safe markdown (input is escaped first) */
+function md(src){
+  var lines=esc(src).split('\n'),out=[],inUl=false,inOl=false,inTbl=false;
+  function inline(t){return t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/`([^`]+)`/g,'<code>$1</code>');}
+  function close(){if(inUl){out.push('</ul>');inUl=false;}if(inOl){out.push('</ol>');inOl=false;}if(inTbl){out.push('</tbody></table>');inTbl=false;}}
+  lines.forEach(function(l){
+    var m;
+    if(/^\s*\|.*\|\s*$/.test(l)){
+      if(/^\s*\|[\s:|-]+\|\s*$/.test(l))return;
+      var cells=l.trim().replace(/^\||\|$/g,'').split('|').map(function(c){return inline(c.trim());});
+      if(!inTbl){close();out.push('<table><thead><tr>'+cells.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>');inTbl=true;}
+      else out.push('<tr>'+cells.map(function(c){return '<td>'+c+'</td>';}).join('')+'</tr>');
+      return;
+    }
+    if(inTbl)close();
+    if((m=l.match(/^(#{1,3})\s+(.*)/))){close();out.push('<h'+m[1].length+'>'+inline(m[2])+'</h'+m[1].length+'>');}
+    else if((m=l.match(/^\s*[-*•]\s+(.*)/))){if(!inUl){close();out.push('<ul>');inUl=true;}out.push('<li>'+inline(m[1])+'</li>');}
+    else if((m=l.match(/^\s*\d+[.)]\s+(.*)/))){if(!inOl){close();out.push('<ol>');inOl=true;}out.push('<li>'+inline(m[1])+'</li>');}
+    else if(/^\s*(---+|\*\*\*+)\s*$/.test(l)){close();out.push('<hr>');}
+    else if(!l.trim()){close();}
+    else{close();out.push('<p>'+inline(l)+'</p>');}
+  });
+  close();return out.join('\n');
+}
+
+/* ── API client: token injection, refresh on 401, cold-start retry ── */
+async function raw(path,opts,retry){
+  var h={'Content-Type':'application/json'};var tok=store.get('ngl_at');if(tok)h.Authorization='Bearer '+tok;
+  var ctl=new AbortController(),to=setTimeout(function(){ctl.abort();},90000);
+  try{
+    var r=await fetch(API+path,Object.assign({headers:h,signal:ctl.signal},opts||{}));
+    return r;
+  }catch(e){
+    if(!retry){toast('Waking up the server…');await new Promise(function(r){setTimeout(r,6000);});return raw(path,opts,true);}
+    throw new Error('Can’t reach NexGenLife right now. Check your connection and try again.');
+  }finally{clearTimeout(to);}
+}
+async function api(path,opts){
+  var r=await raw(path,opts);
+  if(r.status===401&&store.get('ngl_rt')&&path.indexOf('/auth/')!==0){
+    var rr=await raw('/auth/refresh',{method:'POST',body:JSON.stringify({refreshToken:store.get('ngl_rt')})});
+    if(rr.ok){var d=await rr.json();store.set('ngl_at',d.accessToken);store.set('ngl_rt',d.refreshToken);r=await raw(path,opts);}
+    else{signOut(true);throw new Error('Your session expired. Please sign in again.');}
+  }
+  var data=await r.json().catch(function(){return {};});
+  if(!r.ok){var e=new Error(typeof data.error==='string'?data.error:(data.message||'Something went wrong. Please try again or contact support@corverxis.com.'));e.code=data.code;e.status=r.status;throw e;}
+  return data;
+}
+
+/* ── Theme ──────────────────────────────────────────────── */
+function setTheme(t,persist){
+  if(t==='light')document.documentElement.setAttribute('data-theme','light');else document.documentElement.removeAttribute('data-theme');
+  if(persist!==false)store.set('ngl_theme',t);
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==='light'?'#F4F7FC':'#070B14';
+  $('themeSw').setAttribute('aria-checked',t==='dark');
+  try{var SB=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.StatusBar;if(SB)SB.setStyle({style:t==='light'?'LIGHT':'DARK'});}catch(e){}
+}
+function curTheme(){return document.documentElement.getAttribute('data-theme')==='light'?'light':'dark';}
+$('themeSw').onclick=function(){haptic();setTheme(curTheme()==='light'?'dark':'light');};
+try{var mq=matchMedia('(prefers-color-scheme: light)');(mq.addEventListener?mq.addEventListener.bind(mq,'change'):mq.addListener.bind(mq))(function(e){if(!store.get('ngl_theme'))setTheme(e.matches?'light':'dark',false);});}catch(e){}
+
+/* ── Selects ────────────────────────────────────────────── */
+$('docType').innerHTML=DOC_TYPES.map(function(d){return '<option>'+esc(d)+'</option>';}).join('');
+$('jur').innerHTML=Object.keys(JURS).map(function(g){return '<optgroup label="'+g+'">'+JURS[g].map(function(j){return '<option>'+esc(j)+'</option>';}).join('')+'</optgroup>';}).join('');
+
+/* ── Tabs & sheet ───────────────────────────────────────── */
+function go(tab){
+  ['home','docs','acct'].forEach(function(t){$('s-'+t).classList.toggle('hidden',t!==tab);});
+  document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b.dataset.tab===tab);});
+  if(tab==='docs')loadDocs();if(tab==='acct')renderAcct();
+}
+document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){haptic();go(b.dataset.tab);};});
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-link]');if(a){e.preventDefault();openLink(a.dataset.link);}});
+var cur={title:'',text:''};
+function openSheet(title,text){cur={title:title,text:text};$('shTitle').textContent=title;$('shBody').innerHTML=md(text);$('sheet').classList.add('on');$('scrim').classList.add('on');$('sheet').setAttribute('aria-hidden','false');$('sheet').querySelector('.sh-body').scrollTop=0;}
+function closeSheet(){$('sheet').classList.remove('on');$('scrim').classList.remove('on');$('sheet').setAttribute('aria-hidden','true');}
+$('shClose').onclick=closeSheet;$('scrim').onclick=closeSheet;
+$('shShare').onclick=async function(){
+  try{if(navigator.share){await navigator.share({title:cur.title,text:cur.text});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+  try{await navigator.clipboard.writeText(cur.text);toast('Copied to clipboard');}catch(e){toast('Select the text to copy it');}
+};
+
+/* ── Auth ───────────────────────────────────────────────── */
+function setMode(m){
+  S.mode=m;var up=m==='up';
+  $('segIn').classList.toggle('on',!up);$('segUp').classList.toggle('on',up);
+  $('upOnly').classList.toggle('hidden',!up);$('upHint').classList.toggle('hidden',!up);$('consent').classList.toggle('hidden',!up);
+  $('forgotBtn').classList.toggle('hidden',up);$('authBtn').textContent=up?'Create account':'Sign in';
+  $('pw').autocomplete=up?'new-password':'current-password';$('authErr').textContent='';
+}
+$('segIn').onclick=function(){setMode('in');};$('segUp').onclick=function(){setMode('up');};
+$('authForm').addEventListener('submit',async function(e){
+  e.preventDefault();var err=$('authErr');err.textContent='';
+  var email=$('email').value.trim(),pw=$('pw').value,up=S.mode==='up';
+  if(!email||!pw){err.textContent='Enter your email and password.';return;}
+  var body={email:email,password:pw};
+  if(up){
+    if(!$('fullName').value.trim()){err.textContent='Enter your full name.';return;}
+    if(!/^(?=.*[A-Z])(?=.*[0-9]).{8,}$/.test(pw)){err.textContent='Password needs 8+ characters, a capital letter and a number.';return;}
+    if(!$('agree').checked){err.textContent='Please accept the Privacy Policy and Terms of Use to continue.';return;}
+    body.fullName=$('fullName').value.trim();body.organisation=$('org').value.trim();body.privacyPolicyAccepted='true';body.termsAccepted='true';
+  }else if(!$('mfaBox').classList.contains('hidden')){body.totpCode=$('totp').value.trim();}
+  var btn=$('authBtn'),label=btn.textContent;busy(btn,true);
+  try{
+    var d=await api(up?'/auth/register':'/auth/login',{method:'POST',body:JSON.stringify(body)});
+    store.set('ngl_at',d.accessToken);store.set('ngl_rt',d.refreshToken);haptic('MEDIUM');
+    await enter(d.user);
+  }catch(ex){
+    if(ex.code==='MFA_REQUIRED'){$('mfaBox').classList.remove('hidden');err.textContent='Enter the 6-digit code from your authenticator app.';}
+    else err.textContent=ex.message;
+  }finally{busy(btn,false,label);}
+});
+$('forgotBtn').onclick=async function(){
+  var email=$('email').value.trim();if(!email){$('authErr').textContent='Enter your email above first.';return;}
+  try{await api('/auth/forgot-password',{method:'POST',body:JSON.stringify({email:email})});$('authErr').style.color='var(--green)';$('authErr').textContent='If that email exists, a reset link has been sent.';}
+  catch(ex){$('authErr').style.color='';$('authErr').textContent=ex.message;}
+};
+async function enter(user){
+  S.user=user;$('auth').classList.add('hidden');$('tabbar').classList.remove('hidden');
+  $('greet').textContent='Welcome'+(user&&user.fullName?', '+user.fullName.split(' ')[0]:'')+'. Submission-ready documents in seconds.';
+  go('home');try{S.sub=(await api('/api/subscriptions')).subscription;}catch(e){}
+}
+function signOut(silent){
+  var rt=store.get('ngl_rt');if(rt&&!silent){api('/auth/logout',{method:'POST',body:JSON.stringify({refreshToken:rt})}).catch(function(){});}
+  store.del('ngl_at');store.del('ngl_rt');S.user=null;S.sub=null;
+  $('tabbar').classList.add('hidden');$('auth').classList.remove('hidden');$('pw').value='';$('authErr').textContent='';setMode('in');
+}
+$('logoutBtn').onclick=function(){haptic();signOut();};
+
+/* ── Generate ───────────────────────────────────────────── */
+$('genBtn').onclick=async function(){
+  var err=$('genErr');err.textContent='';var btn=$('genBtn');
+  var product=$('product').value.trim();if(!product){err.textContent='Enter the product name.';return;}
+  busy(btn,true);haptic();
+  try{
+    var d=await api('/api/documents/generate',{method:'POST',body:JSON.stringify({documentType:$('docType').value,jurisdiction:$('jur').value,product:product,indication:$('indication').value.trim()||undefined})});
+    haptic('MEDIUM');openSheet(d.document.title||$('docType').value,d.document.content||'');S.docs=[];
+    api('/api/subscriptions').then(function(x){S.sub=x.subscription;}).catch(function(){});
+  }catch(ex){
+    if(ex.status===403||ex.code==='SUBSCRIPTION_REQUIRED'||/subscription|upgrade|limit/i.test(ex.message)){err.textContent=ex.message;go('acct');}
+    else err.textContent=ex.message;
+  }finally{busy(btn,false,'Generate document');}
+};
+
+/* ── Documents ──────────────────────────────────────────── */
+async function loadDocs(){
+  var box=$('docList');box.innerHTML='<div class="empty"><span class="spinner" style="border-color:var(--b2);border-top-color:var(--accent);display:inline-block"></span></div>';
+  try{
+    var d=await api('/api/documents?limit=50');S.docs=d.documents||[];
+    if(!S.docs.length){box.innerHTML='<div class="empty"><b>No documents yet</b>Generate your first one from the Generate tab.</div>';return;}
+    box.innerHTML=S.docs.map(function(x){return '<button class="item" data-id="'+esc(x.id)+'"><div class="ic">📄</div><div style="flex:1;min-width:0"><div class="t">'+esc(x.title)+'</div><div class="s">'+esc(new Date(x.createdAt).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}))+' · <span class="badge">'+esc(x.status==='COMPLETED'?'Ready':x.status.toLowerCase())+'</span></div></div></button>';}).join('');
+    box.querySelectorAll('.item').forEach(function(b){
+      b.onclick=async function(){haptic();try{var d=(await api('/api/documents/'+encodeURIComponent(b.dataset.id))).document;openSheet(d.title,d.content||'This document has no content.');}catch(ex){toast(ex.message);}};
+      var timer;b.addEventListener('touchstart',function(){timer=setTimeout(function(){if(confirm('Delete this document?')){api('/api/documents/'+encodeURIComponent(b.dataset.id),{method:'DELETE'}).then(loadDocs).catch(function(ex){toast(ex.message);});}},700);},{passive:true});
+      ['touchend','touchmove','touchcancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(timer);},{passive:true});});
+    });
+  }catch(ex){box.innerHTML='<div class="empty"><b>Couldn’t load documents</b>'+esc(ex.message)+'</div>';}
+}
+
+/* ── Account ────────────────────────────────────────────── */
+function renderAcct(){
+  var u=S.user||{},s=S.sub;
+  $('acctCard').innerHTML='<div class="kv"><span>Name</span><span>'+esc(u.fullName||'—')+'</span></div><div class="kv"><span>Email</span><span>'+esc(u.email||'—')+'</span></div>';
+  var plan=s?String(s.plan||'').charAt(0)+String(s.plan||'').slice(1).toLowerCase():'None';
+  var lim=s&&PLAN_LIMIT[s.plan];var used=s?s.docsUsedThisMonth||0:0;
+  var h='<div class="kv"><span>Plan</span><span class="badge">'+esc(plan)+'</span></div>';
+  if(s&&lim){h+='<div style="padding:12px 0"><div class="row" style="justify-content:space-between;font-size:14px"><span style="color:var(--dim)">Documents this month</span><span>'+used+' / '+lim+'</span></div><div class="meter"><i style="width:'+Math.min(100,used/lim*100)+'%"></i></div></div>';}
+  else if(s)h+='<div class="kv"><span>Documents</span><span>Unlimited</span></div>';
+  h+='<div style="margin-top:12px" class="row">';
+  if(!s||s.plan==='STARTER')h+='<button class="btn primary" id="upBtn">Upgrade plan</button>';
+  if(s&&s.stripeCustomerId)h+='<button class="btn ghost" id="manBtn">Manage billing</button>';
+  $('planCard').innerHTML=h+'</div>';
+  if($('upBtn'))$('upBtn').onclick=function(){pickPlan();};
+  if($('manBtn'))$('manBtn').onclick=async function(){try{openLink((await api('/api/subscriptions/portal',{method:'POST'})).url);}catch(ex){toast(ex.message);}};
+}
+async function pickPlan(){
+  var p=prompt('Choose a plan: type STARTER (10 docs/month) or PROFESSIONAL (unlimited)','PROFESSIONAL');if(!p)return;
+  try{openLink((await api('/api/subscriptions/checkout',{method:'POST',body:JSON.stringify({plan:p.trim().toUpperCase()})})).url);}catch(ex){toast(ex.message);}
+}
+
+/* ── Boot ───────────────────────────────────────────────── */
+(async function(){
+  setTheme(curTheme(),false);
+  if(!store.get('ngl_at')){return;}
+  try{var d=await api('/auth/me');await enter(d.user);}catch(e){if(e.status!==undefined)signOut(true);else{$('authErr').textContent=e.message;}}
+  // keep the free-tier server warm while the app is open
+  setInterval(function(){fetch(API+'/health',{cache:'no-store'}).catch(function(){});},4*60*1000);
+})();
+</script>
+</body>
+</html>

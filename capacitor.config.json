@@ -9,24 +9,23 @@
     "scrollEnabled": true,
     "limitsNavigationsToAppBoundDomains": false,
     "preferredContentMode": "mobile",
-    "backgroundColor": "#0B1725"
+    "backgroundColor": "#070B14"
   },
   "server": {
     "iosScheme": "https",
     "allowNavigation": [
-      "*.supabase.co",
+      "nexgenlife.onrender.com",
+      "nesgenlife.studio",
       "*.stripe.com",
       "buy.stripe.com",
-      "*.anthropic.com",
-      "formspree.io",
-      "api.anthropic.com"
+      "checkout.stripe.com"
     ]
   },
   "plugins": {
     "SplashScreen": {
       "launchShowDuration": 2000,
       "launchAutoHide": true,
-      "backgroundColor": "#0B1725",
+      "backgroundColor": "#070B14",
       "androidSplashResourceName": "splash",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false,
@@ -35,11 +34,11 @@
     },
     "StatusBar": {
       "style": "Dark",
-      "backgroundColor": "#0B1725"
+      "backgroundColor": "#070B14",
+      "overlaysWebView": true
     },
     "Keyboard": {
-      "resize": "body",
-      "style": "dark",
+      "resize": "native",
       "resizeOnFullScreen": true
     }
   }
