@@ -82,17 +82,15 @@ FDA,EMA,regulatory,clinical trial,medical device,pharma,biotech,QMS,510k,submiss
 Create a test account at https://nexgenlife.studio/ before submission:
 - Email: reviewer@corverxis.com  ← create this before submitting
 - Password: ReviewNGL2026!       ← set when creating the account
-- Plan: You will need to manually grant paid access in Supabase for this account
+- Plan: You will need to manually grant this account a Professional subscription in the NexGenLife database (or via Stripe)
 
 ### Notes for App Review Team
 This app requires a paid subscription to access core features. A demo account with 
 full Professional access has been provisioned above for review purposes. 
 
 The app connects to:
-- Supabase (authentication)
-- Anthropic API (document generation)  
+- NexGenLife backend, nexgenlife.onrender.com (authentication, AI document generation)
 - Stripe (payment processing)
-- Formspree (enterprise contact form)
 
 All external connections use HTTPS.
 

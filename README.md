@@ -178,7 +178,7 @@ npx cap sync ios
 | `pod install` fails | Run `sudo gem install cocoapods` then `cd ios/App && pod install` |
 | Signing error | Make sure your Apple Developer account is active and selected in Xcode |
 | Stripe checkout doesn't open | Check `allowNavigation` in `capacitor.config.json` includes `*.stripe.com` |
-| Supabase auth fails | Ensure HTTPS is used (not HTTP) — already configured |
+| Sign-in says "Can't reach NexGenLife" | The free Render server may be asleep; wait ~50s and retry, or check `API` in `www/index.html` |
 | App rejected for privacy | Make sure all Info.plist `NSxxxxUsageDescription` strings are present |
 | White screen on launch | Run `npx cap sync ios` after any changes to `www/` |
 
